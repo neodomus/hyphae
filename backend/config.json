@@ -1,0 +1,645 @@
+{
+  "general_data": {
+    "system_name": "Hyphae Middleware",
+    "root": "/api",
+    "tokens": [
+      {
+        "token": "hyphae-token-development",
+        "valid_from": "2020-01-01T00:00:00Z",
+        "valid_to": "2099-12-31T23:59:59Z",
+        "roles": ["admin", "user"]
+      }
+    ],
+    "default_rate_limit": {
+      "window": "1m",
+      "max": 120
+    }
+  },
+  "endpoints": [
+    {
+      "endpoint": "users",
+      "path": "/users",
+      "type": "table",
+      "verb": "GET",
+      "query_name": "users",
+      "description": "Lista usuários cadastrados",
+      "rate_limit": {
+        "window": "1m",
+        "max": 300
+      },
+      "request": [
+        {
+          "name": "id",
+          "mandatory": "N",
+          "format": "int",
+          "source": "query"
+        },
+        {
+          "name": "name",
+          "mandatory": "N",
+          "source": "query"
+        },
+        {
+          "name": "email",
+          "mandatory": "N",
+          "source": "query"
+        }
+      ],
+      "query_fields": [
+        {
+          "name": "id",
+          "value": "{id}",
+          "scope": "where",
+          "operator": "="
+        },
+        {
+          "name": "name",
+          "value": "{name}",
+          "scope": "where",
+          "operator": "like"
+        },
+        {
+          "name": "email",
+          "value": "{email}",
+          "scope": "where",
+          "operator": "="
+        }
+      ],
+      "response_schema": "users-list.schema.json"
+    },
+    {
+      "endpoint": "users",
+      "path": "/users",
+      "allowed_roles": ["admin"],
+      "type": "table",
+      "verb": "POST",
+      "query_name": "users",
+      "description": "Cria um novo usuário",
+      "rate_limit": {
+        "window": "1m",
+        "max": 120
+      },
+      "request": [
+        {
+          "name": "name",
+          "mandatory": "Y",
+          "source": "body"
+        },
+        {
+          "name": "email",
+          "mandatory": "Y",
+          "source": "body",
+          "format": "regex:^\\S+@\\S+\\.\\S+$"
+        }
+      ],
+      "query_fields": [
+        {
+          "name": "name",
+          "value": "{name}",
+          "scope": "value"
+        },
+        {
+          "name": "email",
+          "value": "{email}",
+          "scope": "value"
+        }
+      ],
+      "response_schema": "users-create.schema.json"
+    },
+    {
+      "endpoint": "users-id",
+      "path": "/users/:id",
+      "type": "table",
+      "verb": "PUT",
+      "query_name": "users",
+      "description": "Atualiza atributos de um usuário",
+      "rate_limit": {
+        "window": "1m",
+        "max": 120
+      },
+      "request": [
+        {
+          "name": "id",
+          "mandatory": "Y",
+          "format": "int",
+          "source": "params"
+        },
+        {
+          "name": "name",
+          "mandatory": "N",
+          "source": "body"
+        },
+        {
+          "name": "email",
+          "mandatory": "N",
+          "source": "body",
+          "format": "regex:^\\S+@\\S+\\.\\S+$"
+        }
+      ],
+      "query_fields": [
+        {
+          "name": "name",
+          "value": "{name}",
+          "scope": "set"
+        },
+        {
+          "name": "email",
+          "value": "{email}",
+          "scope": "set"
+        },
+        {
+          "name": "id",
+          "value": "{id}",
+          "scope": "where",
+          "operator": "="
+        }
+      ]
+    },
+    {
+      "endpoint": "users-id",
+      "path": "/users/:id",
+      "type": "table",
+      "verb": "DELETE",
+      "query_name": "users",
+      "description": "Remove um usuário",
+      "rate_limit": {
+        "window": "1m",
+        "max": 120
+      },
+      "request": [
+        {
+          "name": "id",
+          "mandatory": "Y",
+          "format": "int",
+          "source": "params"
+        }
+      ],
+      "query_fields": [
+        {
+          "name": "id",
+          "value": "{id}",
+          "scope": "where",
+          "operator": "="
+        }
+      ]
+    },
+    {
+      "endpoint": "cars",
+      "path": "/cars",
+      "type": "table",
+      "verb": "GET",
+      "query_name": "cars",
+      "description": "Lista carros cadastrados",
+      "rate_limit": {
+        "window": "1m",
+        "max": 300
+      },
+      "request": [
+        {
+          "name": "user_id",
+          "mandatory": "N",
+          "format": "int",
+          "source": "query"
+        },
+        {
+          "name": "model",
+          "mandatory": "N",
+          "source": "query"
+        }
+      ],
+      "query_fields": [
+        {
+          "name": "user_id",
+          "value": "{user_id}",
+          "scope": "where",
+          "operator": "="
+        },
+        {
+          "name": "model",
+          "value": "{model}",
+          "scope": "where",
+          "operator": "like"
+        }
+      ]
+    },
+    {
+      "endpoint": "cars",
+      "path": "/cars",
+      "type": "table",
+      "verb": "POST",
+      "query_name": "cars",
+      "description": "Cria um novo carro",
+      "rate_limit": {
+        "window": "1m",
+        "max": 120
+      },
+      "request": [
+        {
+          "name": "user_id",
+          "mandatory": "Y",
+          "format": "int",
+          "source": "body"
+        },
+        {
+          "name": "model",
+          "mandatory": "Y",
+          "source": "body"
+        },
+        {
+          "name": "year",
+          "mandatory": "Y",
+          "format": "int",
+          "source": "body"
+        }
+      ],
+      "query_fields": [
+        {
+          "name": "user_id",
+          "value": "{user_id}",
+          "scope": "value"
+        },
+        {
+          "name": "model",
+          "value": "{model}",
+          "scope": "value"
+        },
+        {
+          "name": "year",
+          "value": "{year}",
+          "scope": "value"
+        }
+      ]
+    },
+    {
+      "endpoint": "cars-id",
+      "path": "/cars/:id",
+      "type": "table",
+      "verb": "DELETE",
+      "query_name": "cars",
+      "description": "Remove um carro",
+      "rate_limit": {
+        "window": "1m",
+        "max": 120
+      },
+      "request": [
+        {
+          "name": "id",
+          "mandatory": "Y",
+          "format": "int",
+          "source": "params"
+        }
+      ],
+      "query_fields": [
+        {
+          "name": "id",
+          "value": "{id}",
+          "scope": "where",
+          "operator": "="
+        }
+      ]
+    },
+    {
+      "endpoint": "public-holidays",
+      "path": "/holidays",
+      "type": "api",
+      "verb": "GET",
+      "description": "Consulta feriados públicos em serviço externo",
+      "request": [
+        {
+          "name": "country",
+          "mandatory": "Y",
+          "source": "query",
+          "format": "regex:^[A-Z]{2}$"
+        },
+        {
+          "name": "year",
+          "mandatory": "N",
+          "source": "query",
+          "format": "int"
+        }
+      ],
+      "upstream": {
+        "base_url": "https://calendar.example.com",
+        "path": "/api/holidays",
+        "query": [
+          {
+            "name": "country",
+            "value": "{country}"
+          },
+          {
+            "name": "year",
+            "value": "{year}"
+          }
+        ],
+        "headers": [
+          {
+            "name": "X-Client-Id",
+            "value": "hyphae-middleware"
+          }
+        ],
+        "timeout": 8000,
+        "response_path": "holidays",
+        "forward_headers": [
+          "x-ratelimit-remaining"
+        ]
+      }
+    },
+    {
+      "endpoint": "brands_list",
+      "path": "/brands",
+      "type": "table",
+      "verb": "GET",
+      "query_name": "brands",
+      "description": "Gerado automaticamente a partir da tabela brands (listar)",
+      "request": [
+        {
+          "name": "id",
+          "source": "query",
+          "mandatory": "N",
+          "format": "int"
+        },
+        {
+          "name": "name",
+          "source": "query",
+          "mandatory": "N"
+        },
+        {
+          "name": "created_at",
+          "source": "query",
+          "mandatory": "N",
+          "format": "datetime"
+        },
+        {
+          "name": "updated_at",
+          "source": "query",
+          "mandatory": "N",
+          "format": "datetime"
+        }
+      ],
+      "query_fields": [
+        {
+          "name": "id",
+          "value": "{id}",
+          "scope": "where",
+          "operator": "="
+        },
+        {
+          "name": "name",
+          "value": "{name}",
+          "scope": "where",
+          "operator": "="
+        },
+        {
+          "name": "created_at",
+          "value": "{created_at}",
+          "scope": "where",
+          "operator": "="
+        },
+        {
+          "name": "updated_at",
+          "value": "{updated_at}",
+          "scope": "where",
+          "operator": "="
+        }
+      ]
+    },
+    {
+      "endpoint": "brands_create",
+      "path": "/brands",
+      "type": "table",
+      "verb": "POST",
+      "query_name": "brands",
+      "description": "Gerado automaticamente a partir da tabela brands (criar)",
+      "request": [
+        {
+          "name": "name",
+          "source": "body",
+          "mandatory": "Y"
+        },
+        {
+          "name": "created_at",
+          "source": "body",
+          "mandatory": "N",
+          "format": "datetime"
+        },
+        {
+          "name": "updated_at",
+          "source": "body",
+          "mandatory": "N",
+          "format": "datetime"
+        }
+      ],
+      "query_fields": [
+        {
+          "name": "name",
+          "value": "{name}",
+          "scope": "value"
+        },
+        {
+          "name": "created_at",
+          "value": "{created_at}",
+          "scope": "value"
+        },
+        {
+          "name": "updated_at",
+          "value": "{updated_at}",
+          "scope": "value"
+        }
+      ]
+    },
+    {
+      "endpoint": "brands_update",
+      "path": "/brands/:id",
+      "type": "table",
+      "verb": "PUT",
+      "query_name": "brands",
+      "description": "Gerado automaticamente a partir da tabela brands (atualizar)",
+      "request": [
+        {
+          "name": "id",
+          "source": "params",
+          "mandatory": "Y",
+          "format": "int"
+        },
+        {
+          "name": "name",
+          "source": "body",
+          "mandatory": "N"
+        },
+        {
+          "name": "created_at",
+          "source": "body",
+          "mandatory": "N",
+          "format": "datetime"
+        },
+        {
+          "name": "updated_at",
+          "source": "body",
+          "mandatory": "N",
+          "format": "datetime"
+        }
+      ],
+      "query_fields": [
+        {
+          "name": "name",
+          "value": "{name}",
+          "scope": "set"
+        },
+        {
+          "name": "created_at",
+          "value": "{created_at}",
+          "scope": "set"
+        },
+        {
+          "name": "updated_at",
+          "value": "{updated_at}",
+          "scope": "set"
+        },
+        {
+          "name": "id",
+          "value": "{id}",
+          "scope": "where",
+          "operator": "="
+        }
+      ]
+    },
+    {
+      "endpoint": "brands_delete",
+      "path": "/brands/:id",
+      "type": "table",
+      "verb": "DELETE",
+      "query_name": "brands",
+      "description": "Gerado automaticamente a partir da tabela brands (remover)",
+      "request": [
+        {
+          "name": "id",
+          "source": "params",
+          "mandatory": "Y",
+          "format": "int"
+        }
+      ],
+      "query_fields": [
+        {
+          "name": "id",
+          "value": "{id}",
+          "scope": "where",
+          "operator": "="
+        }
+      ]
+    },
+    {
+      "endpoint": "cars_update",
+      "path": "/cars/:id",
+      "type": "table",
+      "verb": "PUT",
+      "query_name": "cars",
+      "description": "Gerado automaticamente a partir da tabela cars (atualizar)",
+      "request": [
+        {
+          "name": "id",
+          "source": "params",
+          "mandatory": "Y",
+          "format": "int"
+        },
+        {
+          "name": "user_id",
+          "source": "body",
+          "mandatory": "N",
+          "format": "int"
+        },
+        {
+          "name": "brand_id",
+          "source": "body",
+          "mandatory": "N",
+          "format": "int"
+        },
+        {
+          "name": "model",
+          "source": "body",
+          "mandatory": "N"
+        },
+        {
+          "name": "year",
+          "source": "body",
+          "mandatory": "N",
+          "format": "int"
+        },
+        {
+          "name": "created_at",
+          "source": "body",
+          "mandatory": "N",
+          "format": "datetime"
+        },
+        {
+          "name": "updated_at",
+          "source": "body",
+          "mandatory": "N",
+          "format": "datetime"
+        }
+      ],
+      "query_fields": [
+        {
+          "name": "user_id",
+          "value": "{user_id}",
+          "scope": "set"
+        },
+        {
+          "name": "brand_id",
+          "value": "{brand_id}",
+          "scope": "set"
+        },
+        {
+          "name": "model",
+          "value": "{model}",
+          "scope": "set"
+        },
+        {
+          "name": "year",
+          "value": "{year}",
+          "scope": "set"
+        },
+        {
+          "name": "created_at",
+          "value": "{created_at}",
+          "scope": "set"
+        },
+        {
+          "name": "updated_at",
+          "value": "{updated_at}",
+          "scope": "set"
+        },
+        {
+          "name": "id",
+          "value": "{id}",
+          "scope": "where",
+          "operator": "="
+        }
+      ]
+    },
+    {
+      "endpoint": "csv-reader",
+      "path": "/files/csv/read",
+      "type": "csv",
+      "verb": "POST",
+      "description": "Lê arquivos CSV a partir do caminho informado",
+      "request": [
+        {
+          "name": "path",
+          "source": "body",
+          "mandatory": "Y"
+        },
+        {
+          "name": "delimiter",
+          "source": "body",
+          "mandatory": "N"
+        },
+        {
+          "name": "hasHeader",
+          "source": "body",
+          "mandatory": "N",
+          "format": "boolean"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "general_data": {
+    "system_name": "Hyphae Middleware",
+    "root": "/api",
+    "tokens": [
+      {
+        "token": "REPLACE_WITH_SECURE_TOKEN",
+        "valid_from": "2024-01-01T00:00:00Z",
+        "valid_to": "2099-12-31T23:59:59Z",
+        "roles": ["admin", "user"]
+      }
+    ],
+    "default_rate_limit": {
+      "window": "1m",
+      "max": 120
+    }
+  },
+  "endpoints": [
+    {
+      "endpoint": "users",
+      "path": "/users",
+      "type": "table",
+      "verb": "GET",
+      "query_name": "users",
+      "description": "List registered users",
+      "rate_limit": {
+        "window": "1m",
+        "max": 300
+      },
+      "request": [
+        {
+          "name": "id",
+          "mandatory": "N",
+          "format": "int",
+          "source": "query"
+        },
+        {
+          "name": "name",
+          "mandatory": "N",
+          "source": "query"
+        },
+        {
+          "name": "email",
+          "mandatory": "N",
+          "source": "query"
+        }
+      ],
+      "query_fields": [
+        {
+          "name": "id",
+          "value": "{id}",
+          "scope": "where",
+          "operator": "="
+        },
+        {
+          "name": "name",
+          "value": "{name}",
+          "scope": "where",
+          "operator": "like"
+        },
+        {
+          "name": "email",
+          "value": "{email}",
+          "scope": "where",
+          "operator": "="
+        }
+      ]
+    },
+    {
+      "endpoint": "users",
+      "path": "/users",
+      "allowed_roles": ["admin"],
+      "type": "table",
+      "verb": "POST",
+      "query_name": "users",
+      "description": "Create a new user (admin only)",
+      "request": [
+        {
+          "name": "name",
+          "mandatory": "Y",
+          "source": "body"
+        },
+        {
+          "name": "email",
+          "mandatory": "Y",
+          "source": "body",
+          "format": "regex:^\\S+@\\S+\\.\\S+$"
+        }
+      ],
+      "query_fields": [
+        {
+          "name": "name",
+          "value": "{name}",
+          "scope": "value"
+        },
+        {
+          "name": "email",
+          "value": "{email}",
+          "scope": "value"
+        }
+      ]
+    },
+    {
+      "endpoint": "users-id",
+      "path": "/users/:id",
+      "type": "table",
+      "verb": "PUT",
+      "query_name": "users",
+      "description": "Update user attributes",
+      "request": [
+        {
+          "name": "id",
+          "mandatory": "Y",
+          "format": "int",
+          "source": "params"
+        },
+        {
+          "name": "name",
+          "mandatory": "N",
+          "source": "body"
+        },
+        {
+          "name": "email",
+          "mandatory": "N",
+          "source": "body",
+          "format": "regex:^\\S+@\\S+\\.\\S+$"
+        }
+      ],
+      "query_fields": [
+        {
+          "name": "name",
+          "value": "{name}",
+          "scope": "set"
+        },
+        {
+          "name": "email",
+          "value": "{email}",
+          "scope": "set"
+        },
+        {
+          "name": "id",
+          "value": "{id}",
+          "scope": "where",
+          "operator": "="
+        }
+      ]
+    },
+    {
+      "endpoint": "users-id",
+      "path": "/users/:id",
+      "type": "table",
+      "verb": "DELETE",
+      "query_name": "users",
+      "description": "Delete a user",
+      "request": [
+        {
+          "name": "id",
+          "mandatory": "Y",
+          "format": "int",
+          "source": "params"
+        }
+      ],
+      "query_fields": [
+        {
+          "name": "id",
+          "value": "{id}",
+          "scope": "where",
+          "operator": "="
+        }
+      ]
+    }
+  ]
+}

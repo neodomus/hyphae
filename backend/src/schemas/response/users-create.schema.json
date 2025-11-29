@@ -1,0 +1,11 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["insertedId"],
+  "properties": {
+    "insertedId": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,153 @@
+# Hyphae Middleware - Docker Compose Configuration
+# 
+# Usage:
+#   Development:  docker-compose up
+#   Production:   docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#
+# Available profiles:
+#   default: SQLite (no external dependencies)
+#   mysql:   docker-compose --profile mysql up
+#   pgsql:   docker-compose --profile pgsql up
+
+services:
+  # =============================================================================
+  # Main Application
+  # =============================================================================
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hyphae-middleware
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - PORT=3000
+      - db_driver=${db_driver:-sqlite}
+      - db_address=${db_address:-/app/db/app.db}
+      - db_database=${db_database:-}
+      - db_username=${db_username:-}
+      - db_password=${db_password:-}
+      - db_pool_min=${db_pool_min:-1}
+      - db_pool_max=${db_pool_max:-5}
+      - base_url=${base_url:-http://localhost:3000}
+      - cors_origins=${cors_origins:-http://localhost:3000}
+      - log_file=/app/logs/middleware.log
+      - log_level=${log_level:-1}
+      - csv_root=/app/csv
+    volumes:
+      - ./backend/config.json:/app/config.json:ro
+      - hyphae-db:/app/db
+      - hyphae-logs:/app/logs
+      - ./csv:/app/csv:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  # =============================================================================
+  # MySQL Database (optional - use --profile mysql)
+  # =============================================================================
+  mysql:
+    image: mysql:8.0
+    container_name: hyphae-mysql
+    profiles:
+      - mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-hyphae}
+      MYSQL_USER: ${MYSQL_USER:-hyphae}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-hyphaepassword}
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # =============================================================================
+  # PostgreSQL Database (optional - use --profile pgsql)
+  # =============================================================================
+  postgres:
+    image: postgres:15-alpine
+    container_name: hyphae-postgres
+    profiles:
+      - pgsql
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-hyphae}
+      POSTGRES_USER: ${POSTGRES_USER:-hyphae}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hyphaepassword}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hyphae}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # =============================================================================
+  # Prometheus (optional - for metrics collection)
+  # =============================================================================
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: hyphae-prometheus
+    profiles:
+      - monitoring
+    ports:
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./docker/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+    depends_on:
+      - app
+    restart: unless-stopped
+
+  # =============================================================================
+  # Grafana (optional - for metrics visualization)
+  # =============================================================================
+  grafana:
+    image: grafana/grafana:latest
+    container_name: hyphae-grafana
+    profiles:
+      - monitoring
+    ports:
+      - "${GRAFANA_PORT:-3001}:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_USER:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+    volumes:
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+volumes:
+  hyphae-db:
+    name: hyphae-db
+  hyphae-logs:
+    name: hyphae-logs
+  mysql-data:
+    name: hyphae-mysql-data
+  postgres-data:
+    name: hyphae-postgres-data
+  prometheus-data:
+    name: hyphae-prometheus-data
+  grafana-data:
+    name: hyphae-grafana-data
+
+networks:
+  default:
+    name: hyphae-network

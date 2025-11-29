@@ -1,0 +1,60 @@
+{
+  "name": "hyphae-middleware",
+  "version": "1.0.0",
+  "description": "Express middleware configurable via JSON and .env",
+  "main": "src/server.js",
+  "bin": {
+    "hyphae-cli": "scripts/cli/index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/neodomus/hyphae-middleware.git"
+  },
+  "bugs": {
+    "url": "https://github.com/neodomus/hyphae-middleware/issues"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "migrate": "knex --knexfile knexfile.js migrate:latest",
+    "migrate:rollback": "knex --knexfile knexfile.js migrate:rollback",
+    "seed": "knex --knexfile knexfile.js seed:run",
+    "lint": "eslint . --ext .js",
+    "db:reset": "node scripts/initDb.js",
+    "cli": "node scripts/cli/index.js",
+    "docs:build": "node scripts/buildOpenApi.js",
+    "docs:watch": "node scripts/buildOpenApi.js --watch",
+    "discover": "node scripts/discoverDatabase.js",
+    "test": "cross-env NODE_ENV=test jest --runInBand"
+  },
+  "keywords": ["middleware", "express", "api", "json", "configurable", "rest", "knex", "database", "swagger", "openapi"],
+  "author": "Neodomus <contact@neodomus.com.br> (https://neodomus.com.br)",
+  "homepage": "https://github.com/neodomus/hyphae-middleware#readme",
+  "license": "ISC",
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "axios": "^1.13.2",
+    "cors": "^2.8.5",
+    "csv-parse": "^6.1.0",
+    "dotenv": "^16.4.5",
+    "express": "^5.1.0",
+    "helmet": "^7.0.0",
+    "knex": "^3.1.0",
+    "mysql2": "^3.15.3",
+    "pg": "^8.16.3",
+    "pino": "^9.2.0",
+    "prom-client": "^15.1.1",
+    "rotating-file-stream": "^3.2.7",
+    "sqlite3": "^5.1.7",
+    "swagger-ui-express": "^5.0.1",
+    "yaml": "^2.6.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "cross-env": "^7.0.3",
+    "eslint": "^9.39.1",
+    "globals": "^16.5.0",
+    "jest": "^29.7.0",
+    "nock": "^13.5.0",
+    "supertest": "^7.1.0"
+  }
+}
